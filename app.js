@@ -96,11 +96,11 @@
     5: document.getElementById('beat-5'),
   };
 
-  // Transition windows (strictly locked to solid spine / closed curtain seams)
-  const T1 = [0.17, 0.23];
-  const T2 = [0.39, 0.45];
-  const T3 = [0.61, 0.67];
-  const T4 = [0.83, 0.89];
+  // Transition windows (widened for unhurried cinematic wipes, strictly locked to solid spines/seams)
+  const T1 = [0.205, 0.275];
+  const T2 = [0.415, 0.485];
+  const T3 = [0.625, 0.705];
+  const T4 = [0.838, 0.905];
 
   // Pointer parallax state (opposing near/mid vs scene; disabled on coarse / reduced motion)
   let ptrTargetX = 0;
@@ -163,7 +163,7 @@
     const py = reduced || IS_SCREENSHOT ? 0 : ptrY;
 
     // 1. Bar-free corner header: hidden at p = 0, revealed cleanly after cover scroll begins
-    const showHeader = p > 0.045;
+    const showHeader = p > 0.062;
     header.classList.toggle('is-visible', showHeader);
     if (showHeader) {
       header.removeAttribute('inert');
@@ -262,15 +262,15 @@
       layers.s1Scene.style.transform = `translate3d(${sx1.toFixed(2)}%, ${sy1.toFixed(2)}%, 0) scale(${sc1.toFixed(4)})`;
 
       // Cover Z-sandwiched title drifts upward & fades out smoothly as scrolling begins
-      const coverFade = 1 - smoothstep(remap(p, 0.015, 0.062));
+      const coverFade = 1 - smoothstep(remap(p, 0.022, 0.082));
       layers.coverLockup.style.opacity = coverFade.toFixed(4);
       layers.coverLockup.style.visibility = coverFade > 0.01 ? 'visible' : 'hidden';
-      const titleDy = (-22 * smoothstep(remap(p, 0, 0.07)) + py * -0.9) * motion;
+      const titleDy = (-22 * smoothstep(remap(p, 0.005, 0.09)) + py * -0.9) * motion;
       const titleDx = (px * -0.9) * motion;
       layers.coverLockup.style.transform = `translate(-50%, -50%) translate3d(${titleDx.toFixed(2)}%, ${titleDy.toFixed(2)}%, 0)`;
 
       // z-mid brass astrolabe (anchored bottom): stays solidly grounded on its basalt plinth while drifting gently
-      const midPush = lerp(0, 5.2, smoothstep(remap(p, 0.02, 0.15))) * motion;
+      const midPush = lerp(0, 5.2, smoothstep(remap(p, 0.03, 0.19))) * motion;
       const midTx = (-2.0 * u - px * 1.4) * motion;
       const midTy = clamp(midPush - py * 0.85 * motion, 0, 14);
       const midSc = 1.02 + 0.05 * u * motion;
@@ -366,11 +366,11 @@
     }
 
     // 4. Chapter copy overlays (fade cleanly inside rest windows, never straddling wipes)
-    const op1 = beatOpacity(p, 0.062, 0.088, 0.145, 0.168);
-    const op2 = beatOpacity(p, 0.232, 0.262, 0.362, 0.388);
-    const op3 = beatOpacity(p, 0.452, 0.482, 0.582, 0.608);
-    const op4 = beatOpacity(p, 0.672, 0.702, 0.802, 0.828);
-    const op5 = beatOpacity(p, 0.892, 0.922, 1.01, 1.02);
+    const op1 = beatOpacity(p, 0.080, 0.115, 0.178, 0.202);
+    const op2 = beatOpacity(p, 0.278, 0.308, 0.386, 0.412);
+    const op3 = beatOpacity(p, 0.488, 0.518, 0.596, 0.622);
+    const op4 = beatOpacity(p, 0.708, 0.738, 0.810, 0.835);
+    const op5 = beatOpacity(p, 0.908, 0.940, 1.01, 1.02);
 
     setBeat(beats[1], op1, (1 - op1) * 16 * motion, false);
     setBeat(beats[2], op2, (1 - op2) * 16 * motion, false);
@@ -417,12 +417,12 @@
 
   function tick() {
     if (!IS_SCREENSHOT) {
-      const ease = isReducedMotion() ? 1 : 0.14;
+      const ease = isReducedMotion() ? 1 : 0.085;
       currentP += (targetP - currentP) * ease;
-      if (Math.abs(targetP - currentP) < 0.0001) currentP = targetP;
+      if (Math.abs(targetP - currentP) < 0.00005) currentP = targetP;
 
-      ptrX += (ptrTargetX - ptrX) * 0.08;
-      ptrY += (ptrTargetY - ptrY) * 0.08;
+      ptrX += (ptrTargetX - ptrX) * 0.07;
+      ptrY += (ptrTargetY - ptrY) * 0.07;
       render(currentP);
     }
     requestAnimationFrame(tick);

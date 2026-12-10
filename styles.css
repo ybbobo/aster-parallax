@@ -201,7 +201,7 @@ body.screenshot-mode .stage-loader {
 
 /* ==================== FIXED STAGE & SHARED 16:9 OVERSCAN CONTAINER ==================== */
 .scroll-track {
-  height: 920dvh;
+  height: 1550dvh;
   width: 100%;
   pointer-events: none;
 }
