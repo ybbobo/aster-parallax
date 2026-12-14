@@ -96,11 +96,23 @@
     5: document.getElementById('beat-5'),
   };
 
-  // Transition windows (widened for unhurried cinematic wipes, strictly locked to solid spines/seams)
-  const T1 = [0.205, 0.275];
-  const T2 = [0.415, 0.485];
-  const T3 = [0.625, 0.705];
-  const T4 = [0.838, 0.905];
+  const cinemaChapter = document.getElementById('cinema-chapter');
+  const cinemaScreen = document.getElementById('cinema-screen');
+  const filmVideo = document.getElementById('launch-film-video');
+  const soundPill = document.getElementById('cinema-sound-pill');
+  const playBtn = document.getElementById('cinema-play-btn');
+  const muteBtn = document.getElementById('cinema-mute-btn');
+  const scrubber = document.getElementById('cinema-scrubber');
+  const progressBar = document.getElementById('cinema-progress');
+  const timeEl = document.getElementById('cinema-time');
+  const fsBtn = document.getElementById('cinema-fs-btn');
+
+  // Transition windows (with dedicated inline borderless cinema chapter between Scene 4 and Finale)
+  const T1 = [0.172, 0.232];
+  const T2 = [0.348, 0.408];
+  const T3 = [0.522, 0.590];
+  const FILM_IN = [0.692, 0.724];
+  const T4 = [0.842, 0.902];
 
   // Pointer parallax state (opposing near/mid vs scene; disabled on coarse / reduced motion)
   let ptrTargetX = 0;
@@ -163,7 +175,7 @@
     const py = reduced || IS_SCREENSHOT ? 0 : ptrY;
 
     // 1. Bar-free corner header: hidden at p = 0, revealed cleanly after cover scroll begins
-    const showHeader = p > 0.062;
+    const showHeader = p > 0.055;
     header.classList.toggle('is-visible', showHeader);
     if (showHeader) {
       header.removeAttribute('inert');
@@ -175,7 +187,7 @@
     const s1Active = p < T1[1];
     const s2Active = p >= T1[0] && p < T2[1];
     const s3Active = p >= T2[0] && p < T3[0] + (T3[1] - T3[0]) * 0.5;
-    const s4Active = p >= T3[0] + (T3[1] - T3[0]) * 0.5 && p < T4[1];
+    const s4Active = p >= T3[0] + (T3[1] - T3[0]) * 0.5 && p < FILM_IN[1] + 0.01;
     const s5Active = p >= T4[0];
 
     // Transition 1: Right -> Left walnut bookcase column (solid spine: 39.04%..60.96%, center 50%)
@@ -262,15 +274,15 @@
       layers.s1Scene.style.transform = `translate3d(${sx1.toFixed(2)}%, ${sy1.toFixed(2)}%, 0) scale(${sc1.toFixed(4)})`;
 
       // Cover Z-sandwiched title drifts upward & fades out smoothly as scrolling begins
-      const coverFade = 1 - smoothstep(remap(p, 0.022, 0.082));
+      const coverFade = 1 - smoothstep(remap(p, 0.018, 0.072));
       layers.coverLockup.style.opacity = coverFade.toFixed(4);
       layers.coverLockup.style.visibility = coverFade > 0.01 ? 'visible' : 'hidden';
-      const titleDy = (-22 * smoothstep(remap(p, 0.005, 0.09)) + py * -0.9) * motion;
+      const titleDy = (-22 * smoothstep(remap(p, 0.004, 0.08)) + py * -0.9) * motion;
       const titleDx = (px * -0.9) * motion;
       layers.coverLockup.style.transform = `translate(-50%, -50%) translate3d(${titleDx.toFixed(2)}%, ${titleDy.toFixed(2)}%, 0)`;
 
       // z-mid brass astrolabe (anchored bottom): stays solidly grounded on its basalt plinth while drifting gently
-      const midPush = lerp(0, 5.2, smoothstep(remap(p, 0.03, 0.19))) * motion;
+      const midPush = lerp(0, 5.2, smoothstep(remap(p, 0.025, 0.16))) * motion;
       const midTx = (-2.0 * u - px * 1.4) * motion;
       const midTy = clamp(midPush - py * 0.85 * motion, 0, 14);
       const midSc = 1.02 + 0.05 * u * motion;
@@ -327,8 +339,9 @@
     }
 
     if (s4Active) {
-      const u = remap(p, T3[0], T4[1]);
-      const sc = 1.04 + 0.06 * u * motion;
+      const u = remap(p, T3[0], FILM_IN[1]);
+      const pushIn = smoothstep(remap(p, FILM_IN[0], FILM_IN[1]));
+      const sc = 1.04 + (0.06 * u + 0.10 * pushIn) * motion;
       const sx = (1.6 - 3.0 * u + px * 0.6) * motion;
       const sy = (-1.0 * u + py * 0.45) * motion;
       layers.s4Scene.style.transform = `translate3d(${sx.toFixed(2)}%, ${sy.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
@@ -336,14 +349,25 @@
       // z-mid brass table & wax-sealed envelopes: shifted +9.5% downward so base bleeds cleanly off bottom
       const baseMidTy = 9.2;
       const midTx = clamp((-2.5 - 4.2 * u - px * 1.35) * motion, -20, 0);
-      const midTy = baseMidTy + clamp((4.8 * u - py * 0.85) * motion, 0, 14);
+      const midTy = baseMidTy + clamp((4.8 * u + 12 * pushIn - py * 0.85) * motion, 0, 26);
       layers.s4Mid.style.transform = `translate3d(${midTx.toFixed(2)}%, ${midTy.toFixed(2)}%, 0) scale(${(1.05 + 0.04 * u * motion).toFixed(4)})`;
 
       // z-near left 35mm projector hood & curtain (anchored left, top, bottom)
-      const nearTx = clamp((-1.0 - 8.8 * u - px * 2.2) * motion, -26, 0);
+      const nearTx = clamp((-1.0 - 8.8 * u - 14 * pushIn - px * 2.2) * motion, -36, 0);
       const nearTy = (-1.8 * u - py * 1.2) * motion;
       layers.s4Near.style.transform = `translate3d(${nearTx.toFixed(2)}%, ${nearTy.toFixed(2)}%, 0) scale(${(1.04 + 0.07 * u * motion).toFixed(4)})`;
     }
+
+    // Inline Borderless Cinema Screening Chapter (sits cleanly between Scene 4 & Transition 4)
+    const cinemaOp = beatOpacity(p, FILM_IN[0], FILM_IN[1], 0.818, T4[0]);
+    const cinemaVisible = cinemaOp > 0.01 && p < T4[0];
+    cinemaChapter.classList.toggle('is-visible', cinemaVisible);
+    cinemaChapter.style.opacity = cinemaVisible ? cinemaOp.toFixed(4) : '0';
+    if (cinemaVisible) {
+      const enterScale = lerp(0.96, 1, smoothstep(remap(p, FILM_IN[0], FILM_IN[1])));
+      cinemaChapter.style.transform = motion ? `scale(${enterScale.toFixed(4)})` : 'none';
+    }
+    syncCinemaPlayback(p >= FILM_IN[1] - 0.005 && p <= 0.822);
 
     if (s5Active) {
       const u = remap(p, T4[0], 1.0);
@@ -366,11 +390,11 @@
     }
 
     // 4. Chapter copy overlays (fade cleanly inside rest windows, never straddling wipes)
-    const op1 = beatOpacity(p, 0.080, 0.115, 0.178, 0.202);
-    const op2 = beatOpacity(p, 0.278, 0.308, 0.386, 0.412);
-    const op3 = beatOpacity(p, 0.488, 0.518, 0.596, 0.622);
-    const op4 = beatOpacity(p, 0.708, 0.738, 0.810, 0.835);
-    const op5 = beatOpacity(p, 0.908, 0.940, 1.01, 1.02);
+    const op1 = beatOpacity(p, 0.070, 0.098, 0.148, 0.170);
+    const op2 = beatOpacity(p, 0.235, 0.262, 0.322, 0.345);
+    const op3 = beatOpacity(p, 0.411, 0.438, 0.496, 0.519);
+    const op4 = beatOpacity(p, 0.593, 0.618, 0.668, 0.690);
+    const op5 = beatOpacity(p, 0.904, 0.934, 1.01, 1.02);
 
     setBeat(beats[1], op1, (1 - op1) * 16 * motion, false);
     setBeat(beats[2], op2, (1 - op2) * 16 * motion, false);
@@ -480,20 +504,157 @@
     }
   }
 
-  // ==================== NATIVE DIALOGS & INTERACTIVE BLIND REVEAL ====================
-  const filmDialog = document.getElementById('dialog-film');
-  const filmVideo = document.getElementById('launch-film-video');
+  // ==================== INLINE BORDERLESS CINEMA PLAYER ====================
+  let inCinemaWindow = false;
+  let userPausedFilm = false;
+  let userEnabledSound = false;
 
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateCinemaUi() {
+    if (!filmVideo) return;
+    playBtn.textContent = filmVideo.paused ? '播放' : '暂停';
+    muteBtn.textContent = filmVideo.muted ? '开启声音' : '静音';
+    soundPill.classList.toggle('is-hidden', userEnabledSound && !filmVideo.muted && !filmVideo.paused);
+    if (!filmVideo.paused && !filmVideo.muted) {
+      soundPill.classList.add('is-hidden');
+    } else if (filmVideo.paused) {
+      soundPill.textContent = '点击播放概念短片';
+      soundPill.classList.remove('is-hidden');
+    } else {
+      soundPill.textContent = '开启有声播放 · 从头观看';
+      soundPill.classList.remove('is-hidden');
+    }
+    const dur = filmVideo.duration || 85;
+    const pct = clamp01((filmVideo.currentTime || 0) / dur) * 100;
+    progressBar.style.width = `${pct.toFixed(2)}%`;
+    scrubber.setAttribute('aria-valuenow', String(Math.round(pct)));
+    timeEl.textContent = `${formatTime(filmVideo.currentTime || 0)} / ${formatTime(dur)}`;
+  }
+
+  function syncCinemaPlayback(active) {
+    if (!filmVideo || IS_SCREENSHOT) return;
+    if (active && !inCinemaWindow) {
+      inCinemaWindow = true;
+      if (!userPausedFilm && !isReducedMotion()) {
+        if (!userEnabledSound) filmVideo.muted = true;
+        filmVideo.play().catch(() => {});
+      }
+      updateCinemaUi();
+    } else if (!active && inCinemaWindow) {
+      inCinemaWindow = false;
+      if (!filmVideo.paused) filmVideo.pause();
+      updateCinemaUi();
+    }
+  }
+
+  function startFilmWithSound(restart) {
+    if (!filmVideo) return;
+    userEnabledSound = true;
+    userPausedFilm = false;
+    filmVideo.muted = false;
+    if (restart) filmVideo.currentTime = 0;
+    filmVideo.play().catch(() => {});
+    updateCinemaUi();
+  }
+
+  if (filmVideo) {
+    filmVideo.muted = true;
+    filmVideo.addEventListener('timeupdate', updateCinemaUi);
+    filmVideo.addEventListener('loadedmetadata', updateCinemaUi);
+    filmVideo.addEventListener('play', updateCinemaUi);
+    filmVideo.addEventListener('pause', updateCinemaUi);
+    filmVideo.addEventListener('ended', () => {
+      userPausedFilm = true;
+      updateCinemaUi();
+    });
+
+    soundPill.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startFilmWithSound(!filmVideo.paused && filmVideo.muted);
+    });
+
+    cinemaScreen.addEventListener('click', () => {
+      if (filmVideo.paused) {
+        startFilmWithSound(false);
+      } else if (filmVideo.muted && !userEnabledSound) {
+        startFilmWithSound(true);
+      } else {
+        userPausedFilm = true;
+        filmVideo.pause();
+      }
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (filmVideo.paused) {
+        startFilmWithSound(false);
+      } else {
+        userPausedFilm = true;
+        filmVideo.pause();
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      filmVideo.muted = !filmVideo.muted;
+      if (!filmVideo.muted) userEnabledSound = true;
+      updateCinemaUi();
+    });
+
+    scrubber.addEventListener('click', (e) => {
+      const rect = scrubber.getBoundingClientRect();
+      const ratio = clamp01((e.clientX - rect.left) / Math.max(1, rect.width));
+      const dur = filmVideo.duration || 85;
+      filmVideo.currentTime = ratio * dur;
+      updateCinemaUi();
+    });
+
+    scrubber.addEventListener('keydown', (e) => {
+      const dur = filmVideo.duration || 85;
+      if (e.key === 'ArrowRight') filmVideo.currentTime = Math.min(dur, filmVideo.currentTime + 5);
+      if (e.key === 'ArrowLeft') filmVideo.currentTime = Math.max(0, filmVideo.currentTime - 5);
+      updateCinemaUi();
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (cinemaScreen.requestFullscreen) {
+        cinemaScreen.requestFullscreen().catch(() => {});
+      } else if (filmVideo.webkitEnterFullscreen) {
+        filmVideo.webkitEnterFullscreen();
+      }
+    });
+
+    updateCinemaUi();
+  }
+
+  // Direct scroll jump to inline cinema stage (keeps startFilmWithSound inside click gesture!)
+  document.querySelectorAll('[data-scroll-p]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pTarget = clamp01(Number(btn.getAttribute('data-scroll-p')));
+      const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+      window.scrollTo({ top: Math.round(pTarget * maxScroll), behavior: 'auto' });
+      targetP = pTarget;
+      currentP = pTarget;
+      render(currentP);
+      startFilmWithSound(true);
+    });
+  });
+
+  // ==================== NATIVE DIALOGS & INTERACTIVE BLIND REVEAL ====================
   function openDialogById(id) {
     const dlg = document.getElementById(id);
     if (!dlg || typeof dlg.showModal !== 'function') return;
     document.querySelectorAll('dialog.aster-dialog[open]').forEach((openDlg) => {
       if (openDlg !== dlg) openDlg.close();
     });
+    if (filmVideo && !filmVideo.paused) filmVideo.pause();
     if (!dlg.open) dlg.showModal();
-    if (dlg === filmDialog && filmVideo) {
-      filmVideo.play().catch(() => {});
-    }
   }
 
   document.querySelectorAll('[data-open-dialog]').forEach((btn) => {
@@ -508,12 +669,6 @@
       if (e.target === dlg) dlg.close();
     });
   });
-
-  if (filmDialog && filmVideo) {
-    filmDialog.addEventListener('close', () => {
-      filmVideo.pause();
-    });
-  }
 
   // Didymos Blind Review Reveal simulator
   const PARTNER_PRESETS = [

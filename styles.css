@@ -201,7 +201,7 @@ body.screenshot-mode .stage-loader {
 
 /* ==================== FIXED STAGE & SHARED 16:9 OVERSCAN CONTAINER ==================== */
 .scroll-track {
-  height: 1550dvh;
+  height: 1850dvh;
   width: 100%;
   pointer-events: none;
 }
@@ -401,6 +401,174 @@ body.screenshot-mode .stage-loader {
   margin-top: clamp(18px, 3dvh, 30px);
 }
 
+/* ==================== INLINE BORDERLESS CINEMA SCREENING CHAPTER ==================== */
+.cinema-chapter {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(72px, 10dvh, 108px) clamp(20px, 5vw, 72px) clamp(24px, 4dvh, 44px);
+  background: #060811;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cinema-chapter.is-visible {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.cinema-ambilight {
+  position: absolute;
+  inset: 6% 10%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 62% at 50% 48%,
+    rgba(242, 213, 156, 0.11) 0%,
+    rgba(130, 148, 255, 0.07) 42%,
+    rgba(6, 8, 17, 0) 76%
+  );
+  filter: blur(48px);
+}
+
+.cinema-inner {
+  position: relative;
+  z-index: 2;
+  width: min(82vw, calc(66dvh * 16 / 9), 1180px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2dvh, 20px);
+}
+
+.cinema-heading {
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, min(2vw, 3.2dvh), 1.85rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink-bright);
+  text-align: center;
+}
+
+.cinema-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #04060d;
+  box-shadow:
+    0 28px 90px rgba(2, 4, 12, 0.88),
+    0 0 0 1px rgba(242, 213, 156, 0.15);
+  cursor: pointer;
+}
+
+.cinema-screen video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #04060d;
+}
+
+.cinema-sound-pill {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(14px, 2.4dvh, 26px);
+  transform: translateX(-50%);
+  appearance: none;
+  border: 1px solid var(--border-brass);
+  background: rgba(9, 12, 24, 0.84);
+  color: var(--ink-gold);
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 9px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.25s ease, transform 0.2s ease;
+}
+
+.cinema-sound-pill:hover {
+  background: rgba(18, 24, 46, 0.94);
+  transform: translateX(-50%) translateY(-1px);
+}
+
+.cinema-sound-pill.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cinema-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 2px 0;
+}
+
+.cinema-ctrl {
+  appearance: none;
+  background: rgba(14, 18, 34, 0.88);
+  color: var(--ink-bright);
+  border: 1px solid rgba(245, 241, 232, 0.22);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.cinema-ctrl:hover {
+  border-color: var(--ink-gold);
+  color: var(--ink-gold);
+}
+
+.cinema-ctrl:focus-visible,
+.cinema-sound-pill:focus-visible,
+.cinema-scrubber:focus-visible {
+  outline: 2px solid var(--ink-gold);
+  outline-offset: 2px;
+}
+
+.cinema-scrubber {
+  flex: 1;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.cinema-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(245, 241, 232, 0.2);
+  overflow: hidden;
+}
+
+.cinema-progress {
+  width: 0%;
+  min-width: 6px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink-gold);
+}
+
+.cinema-time {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--ink-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* ==================== NATIVE INTERACTIVE DIALOGS ==================== */
 .aster-dialog {
   margin: auto;
@@ -408,10 +576,13 @@ body.screenshot-mode .stage-loader {
   max-height: calc(100dvh - 48px);
   background: var(--surface-dialog);
   color: var(--ink-bright);
+  color-scheme: dark;
   border: 1px solid var(--border-brass);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 0;
   overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 213, 156, 0.28) transparent;
 }
 
 .aster-dialog::backdrop {
@@ -649,26 +820,6 @@ body.screenshot-mode .stage-loader {
   flex: 1;
 }
 
-.aster-dialog-cinema {
-  width: min(1040px, calc(100vw - 32px));
-}
-
-.film-frame {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #05070f;
-  border: 1px solid var(--border-soft);
-}
-
-.film-frame video {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-}
-
 .form-feedback {
   min-height: 1.2em;
   font-size: 0.88rem;
@@ -741,6 +892,37 @@ body.screenshot-mode .stage-loader {
   .beat p {
     font-size: 0.94rem;
     line-height: 1.68;
+  }
+
+  .cinema-inner {
+    width: 100%;
+  }
+
+  .cinema-sound-pill {
+    font-size: 0.76rem;
+    padding: 6px 14px;
+    bottom: 10px;
+  }
+
+  .cinema-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cinema-scrubber {
+    order: -1;
+    flex: 1 0 100%;
+    padding: 8px 0 4px;
+  }
+
+  .cinema-ctrl {
+    padding: 5px 10px;
+    font-size: 0.76rem;
+  }
+
+  .cinema-time {
+    margin-left: auto;
+    font-size: 0.74rem;
   }
 
   .blind-grid {
