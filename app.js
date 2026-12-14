@@ -481,10 +481,18 @@
   }
 
   // ==================== NATIVE DIALOGS & INTERACTIVE BLIND REVEAL ====================
+  const filmDialog = document.getElementById('dialog-film');
+  const filmVideo = document.getElementById('launch-film-video');
+
   function openDialogById(id) {
     const dlg = document.getElementById(id);
-    if (dlg && typeof dlg.showModal === 'function') {
-      dlg.showModal();
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    document.querySelectorAll('dialog.aster-dialog[open]').forEach((openDlg) => {
+      if (openDlg !== dlg) openDlg.close();
+    });
+    if (!dlg.open) dlg.showModal();
+    if (dlg === filmDialog && filmVideo) {
+      filmVideo.play().catch(() => {});
     }
   }
 
@@ -500,6 +508,12 @@
       if (e.target === dlg) dlg.close();
     });
   });
+
+  if (filmDialog && filmVideo) {
+    filmDialog.addEventListener('close', () => {
+      filmVideo.pause();
+    });
+  }
 
   // Didymos Blind Review Reveal simulator
   const PARTNER_PRESETS = [

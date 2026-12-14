@@ -649,6 +649,26 @@ body.screenshot-mode .stage-loader {
   flex: 1;
 }
 
+.aster-dialog-cinema {
+  width: min(1040px, calc(100vw - 32px));
+}
+
+.film-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05070f;
+  border: 1px solid var(--border-soft);
+}
+
+.film-frame video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
 .form-feedback {
   min-height: 1.2em;
   font-size: 0.88rem;

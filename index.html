@@ -26,7 +26,7 @@
       <span>ASTER</span>
     </a>
     <div class="corner-actions">
-      <button type="button" class="btn-ghost" data-open-dialog="dialog-blind-reveal">体验双星盲评</button>
+      <button type="button" class="btn-ghost" data-open-dialog="dialog-film">观看短片</button>
       <button type="button" class="btn-solid" data-open-dialog="dialog-waitlist">预约 TestFlight</button>
     </div>
   </header>
@@ -109,7 +109,8 @@
         <h2>让每次相遇，都有归处</h2>
         <p>本地优先，无需强制注册。支持预览合并云备份、本机恢复钥匙与体面告别只读存档，把独处与共看的每一颗星都稳稳交还给你。</p>
         <div class="finale-actions">
-          <button type="button" class="btn-solid btn-lg" data-open-dialog="dialog-blind-reveal">体验双星盲评</button>
+          <button type="button" class="btn-solid btn-lg" data-open-dialog="dialog-film">观看概念短片</button>
+          <button type="button" class="btn-ghost btn-lg" data-open-dialog="dialog-blind-reveal">体验双星盲评</button>
           <button type="button" class="btn-ghost btn-lg" data-open-dialog="dialog-waitlist">预约 TestFlight</button>
         </div>
       </article>
@@ -118,6 +119,31 @@
 
   <!-- Scroll height track -->
   <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
+
+  <!-- ==================== DIALOG 0: 85S LAUNCH FILM CINEMA MODAL ==================== -->
+  <dialog id="dialog-film" class="aster-dialog aster-dialog-cinema" aria-labelledby="film-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <div>
+          <h3 id="film-dialog-title">Aster · Didymos 概念短片</h3>
+          <p class="dialog-sub">85 秒完整有声宣传片，涵盖个人星空、Lyra 书籍摘录与 Didymos 双星盲评揭晓。</p>
+        </div>
+        <button type="button" class="dialog-close" data-close-dialog aria-label="关闭窗口">&times;</button>
+      </div>
+
+      <div class="film-frame">
+        <video id="launch-film-video" controls playsinline preload="none" poster="assets/layers/s1-scene-3840.webp">
+          <source src="assets/video/aster-launch-85s.mp4" type="video/mp4" />
+          你的浏览器暂不支持 HTML5 视频播放。
+        </video>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn-ghost" data-open-dialog="dialog-blind-reveal">体验双星盲评</button>
+        <button type="button" class="btn-solid" data-open-dialog="dialog-waitlist">预约 TestFlight</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- ==================== DIALOG 1: INTERACTIVE DIDYMOS BLIND REVIEW REVEAL ==================== -->
   <dialog id="dialog-blind-reveal" class="aster-dialog" aria-labelledby="blind-dialog-title">
